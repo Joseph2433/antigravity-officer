@@ -1,0 +1,21 @@
+{
+  "name": "office-preview",
+  "displayName": "Office & PDF Preview",
+  "version": "1.0.0",
+  "description": "High-fidelity local and remote preview for PDF, Word (.doc/.docx), PowerPoint (.ppt/.pptx), and Excel (.xls/.xlsx) in Google Antigravity and Hakimi.",
+  "author": {
+    "name": "Joseph2433",
+    "url": "https://github.com/Joseph2433"
+  },
+  "homepage": "https://github.com/Joseph2433/antigravity-officer",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Joseph2433/antigravity-officer.git"
+  },
+  "logo": "assets/logo.svg",
+  "suggestedPrompts": [
+    "预览当前项目中的 PDF、Word 或 PPT 文件",
+    "打开 Office 预览面板查看文档内容",
+    "列出工作区里的所有 Office 和 PDF 文档并打开预览"
+  ]
+}

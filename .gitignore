@@ -1,0 +1,8 @@
+node_modules/
+vendor/
+mcp/dist/
+sidecars/viewer/public/sidecar-bundle.js
+sidecars/viewer/public/styles.css
+.DS_Store
+*.log
+*.tmp-*

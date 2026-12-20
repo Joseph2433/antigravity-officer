@@ -1,0 +1,28 @@
+{
+  "command": "node",
+  "args": ["main.mjs"],
+  "restart_policy": "always",
+  "display_name": "Office & PDF Preview",
+  "description": "High-fidelity local preview for PDF, Word (.doc/.docx), PowerPoint (.ppt/.pptx), and Excel (.xls/.xlsx).",
+  "has_web_ui": true,
+  "ui_config": {
+    "display_name": "Office & PDF Preview",
+    "views": [
+      {
+        "path": "/",
+        "entrypoint": "SIDECAR_UI_ENTRYPOINT_AUX_PANE",
+        "title": "Office Preview",
+        "hide_floating_composer": true,
+        "file_extensions": [
+          ".pdf",
+          ".docx",
+          ".doc",
+          ".pptx",
+          ".ppt",
+          ".xlsx",
+          ".xls"
+        ]
+      }
+    ]
+  }
+}
