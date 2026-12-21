@@ -118,15 +118,9 @@ async function bootMcpApp() {
       return modes;
     }
     if (fam.family === 'word') {
-      if (fam.legacy) {
-        return [
-          ...(sofficeAvailable ? [{ id: 'pdf', label: '高保真排版 (PDF)' }] : []),
-          { id: 'docx-dom', label: '极速分页视图' },
-        ];
-      }
       return [
-        { id: 'docx-dom', label: '极速分页视图' },
         ...(sofficeAvailable ? [{ id: 'pdf', label: '高保真排版 (PDF)' }] : []),
+        { id: 'docx-dom', label: '极速分页视图' },
       ];
     }
     if (fam.family === 'excel') {

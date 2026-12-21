@@ -83,18 +83,11 @@ function chooseRecommendedMode(info, caps) {
   }
   if (info.family === 'word') {
     const modes = [];
-    if (info.legacy) {
-      if (caps.sofficeAvailable) {
-        modes.push({ id: 'pdf', label: '高保真排版 (PDF)' });
-      }
-      if (caps.textutilAvailable || caps.sofficeAvailable) {
-        modes.push({ id: 'docx-dom', label: '极速分页视图' });
-      }
-    } else {
+    if (caps.sofficeAvailable) {
+      modes.push({ id: 'pdf', label: '高保真排版 (PDF)' });
+    }
+    if (!info.legacy || caps.textutilAvailable || caps.sofficeAvailable) {
       modes.push({ id: 'docx-dom', label: '极速分页视图' });
-      if (caps.sofficeAvailable) {
-        modes.push({ id: 'pdf', label: '高保真排版 (PDF)' });
-      }
     }
     return {
       recommendedMode: modes[0]?.id || 'docx-dom',

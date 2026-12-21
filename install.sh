@@ -73,13 +73,28 @@ cp "${REPO_DIR}/node_modules/pdfjs-dist/build/pdf.worker.mjs" "${STAGE_DIR}/vend
 cp -R "${REPO_DIR}/node_modules/pdfjs-dist/cmaps" "${STAGE_DIR}/vendor/pdfjs/"
 cp -R "${REPO_DIR}/node_modules/pdfjs-dist/standard_fonts" "${STAGE_DIR}/vendor/pdfjs/"
 
-echo "==> [4/4] Atomically installing to ${TARGET_DIR}..."
-BACKUP_DIR="${PLUGINS_ROOT}/.${PLUGIN_NAME}.prev-$$"
-if [ -e "${TARGET_DIR}" ]; then
-  mv "${TARGET_DIR}" "${BACKUP_DIR}"
+echo "==> [4/4] Syncing in-place to ${TARGET_DIR} (preserving active sidecar directory inodes)..."
+mkdir -p "${TARGET_DIR}"
+rsync -a --delete "${STAGE_DIR}/" "${TARGET_DIR}/"
+rm -rf "${STAGE_DIR}"
+
+# Gracefully recycle any old sidecar worker running this plugin's main.mjs so language_server
+# (`restart_policy: "always"`) immediately respawns it with the newly installed code.
+if command -v lsof >/dev/null 2>&1; then
+  STALE_PIDS="$(lsof -F pn -d cwd 2>/dev/null | awk '
+    /^p/ { pid = substr($0, 2) }
+    /^n/ {
+      dir = substr($0, 2)
+      if (index(dir, "office-preview") > 0 && index(dir, "/sidecars/viewer") > 0) print pid
+    }
+  ' | sort -u)"
+  for spid in ${STALE_PIDS}; do
+    if ps -p "${spid}" -o command= 2>/dev/null | grep -q "main\.mjs"; then
+      kill -TERM "${spid}" 2>/dev/null || true
+      echo "↻ Recycled sidecar worker PID ${spid} (auto-respawning with latest bundle)."
+    fi
+  done
 fi
-mv "${STAGE_DIR}" "${TARGET_DIR}"
-rm -rf "${BACKUP_DIR}"
 
 if [ -x "/Applications/LibreOffice.app/Contents/MacOS/soffice" ] || command -v soffice >/dev/null 2>&1; then
   echo "✔ LibreOffice headless engine detected (high-fidelity PPT/PPTX/DOC/DOCX -> PDF enabled)."
