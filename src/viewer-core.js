@@ -129,6 +129,7 @@ export function createOfficeViewer(rootEl, adapter) {
       </div>
 
       <div class="ov-toolbar-group">
+        <button class="ov-btn ov-btn-icon hidden" id="btn-force-reload" title="强制刷新并重新转换排版">↻</button>
         <button class="ov-btn ov-btn-icon hidden" id="btn-search" title="全文搜索 (Cmd/Ctrl+F)">🔍</button>
         <button class="ov-btn ov-btn-icon hidden" id="btn-dark-paper" title="纸张护眼深色反色">🌙</button>
         <button class="ov-btn hidden" id="btn-quote" title="将选中文字或当前页引用到聊天输入框">💬 引用</button>
@@ -169,6 +170,7 @@ export function createOfficeViewer(rootEl, adapter) {
     btnZoomOut: rootEl.querySelector('#btn-zoom-out'),
     selZoom: rootEl.querySelector('#sel-zoom'),
     btnZoomIn: rootEl.querySelector('#btn-zoom-in'),
+    btnForceReload: rootEl.querySelector('#btn-force-reload'),
     btnSearch: rootEl.querySelector('#btn-search'),
     btnDarkPaper: rootEl.querySelector('#btn-dark-paper'),
     btnQuote: rootEl.querySelector('#btn-quote'),
@@ -244,6 +246,7 @@ export function createOfficeViewer(rootEl, adapter) {
     setHidden(el.btnBackBrowser, !(hasDoc && adapter.canBrowseWorkspace));
     setHidden(el.btnToggleRail, !isPdf);
     setHidden(el.grpNav, !isPdf);
+    setHidden(el.btnForceReload, !hasDoc);
     setHidden(el.btnSearch, !(hasDoc && (isPdf || state.renderKind === 'sheet' || state.renderKind === 'docx-dom')));
     setHidden(el.btnDarkPaper, !(hasDoc && (isPdf || state.renderKind === 'docx-dom')));
     setHidden(el.btnQuote, !(hasDoc && adapter.canQuoteToChat));
@@ -745,7 +748,7 @@ export function createOfficeViewer(rootEl, adapter) {
   }
 
   // ==================== Open Target ====================
-  async function openTarget(target, { mode, initialPage = 1 } = {}) {
+  async function openTarget(target, { mode, initialPage = 1, forceRefresh = false } = {}) {
     const seq = ++state.loadSeq;
     await cleanupActiveDocument();
     state.currentTarget = target;
@@ -766,6 +769,7 @@ export function createOfficeViewer(rootEl, adapter) {
       const loaded = await adapter.loadDocument({
         target,
         mode,
+        forceRefresh,
         onProgress: (msg, sub) => {
           if (state.loadSeq === seq) renderLoading(msg, sub);
         },
@@ -921,6 +925,15 @@ export function createOfficeViewer(rootEl, adapter) {
 
   // ==================== Event Bindings ====================
   el.btnBackBrowser.addEventListener('click', () => void showWorkspaceBrowser());
+  el.btnForceReload?.addEventListener('click', () => {
+    if (state.currentTarget) {
+      void openTarget(state.currentTarget, {
+        mode: state.activeMode,
+        initialPage: state.currentPage,
+        forceRefresh: true,
+      });
+    }
+  });
 
   el.btnToggleRail.addEventListener('click', () => {
     state.showRail = !state.showRail;

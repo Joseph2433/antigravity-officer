@@ -72,7 +72,7 @@ function boot() {
     canQuoteToChat: Boolean(window.sidecar?.ui?.addArtifactComment),
     canBrowseWorkspace: !initialFile,
 
-    async loadDocument({ target, mode, onProgress }) {
+    async loadDocument({ target, mode, forceRefresh, onProgress }) {
       // Case 1: Drag-and-dropped local File blob
       if (target.kind === 'local-blob' && target.bytes) {
         const fam = detectFamily(target.name);
@@ -120,7 +120,10 @@ function boot() {
             '高保真矢量 PDF 排版模式（转换结果自动缓存，二次打开秒开）'
           );
         }
-        const { bytes, converter, cached } = await apiFetchBytes(`/api/render-pdf?file=${fileParam}`);
+        const forceQuery = forceRefresh ? '&force=1' : '';
+        const { bytes, converter, cached } = await apiFetchBytes(
+          `/api/render-pdf?file=${fileParam}${forceQuery}`
+        );
         const converterLabel =
           meta.family === 'pdf'
             ? '原生 PDF'

@@ -220,7 +220,11 @@ app.api(
   '/api/render-pdf',
   async (data) => {
     const { abs } = resolveValidatedLocalFile(data.file);
-    const { pdfPath, cached, converter } = await convertToPdf(abs, { cacheDir: CACHE_DIR });
+    const forceRefresh = data.force === '1' || data.force === 'true';
+    const { pdfPath, cached, converter } = await convertToPdf(abs, {
+      cacheDir: CACHE_DIR,
+      forceRefresh,
+    });
     return new Response(readFileSync(pdfPath), {
       contentType: 'application/pdf',
       headers: {
